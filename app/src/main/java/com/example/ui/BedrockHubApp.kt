@@ -60,6 +60,7 @@ import com.example.ui.components.ActiveDownloadBanner
 import com.example.ui.components.InstallReadyBottomSheet
 import com.example.ui.components.PackageInspectorBottomSheet
 import com.example.ui.screens.AddonDetailScreen
+import com.example.ui.screens.BedrockAiAssistantSheet
 import com.example.ui.screens.CommunityScreen
 import com.example.ui.screens.EditAddonPhotosBottomSheet
 import com.example.ui.screens.EditProfileBottomSheet
@@ -68,6 +69,7 @@ import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.QuickInstallerScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.UploadAddonBottomSheet
+import com.example.ui.viewmodel.BedrockAiViewModel
 import com.example.ui.viewmodel.BedrockViewModel
 import kotlinx.coroutines.flow.collectLatest
 
@@ -85,8 +87,13 @@ private enum class TopDestination(
 }
 
 @Composable
-fun BedrockHubApp(viewModel: BedrockViewModel) {
+fun BedrockHubApp(
+    viewModel: BedrockViewModel,
+    aiViewModel: BedrockAiViewModel
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val aiChatState by aiViewModel.chatState.collectAsStateWithLifecycle()
+    val aiDraftState by aiViewModel.listingDraftState.collectAsStateWithLifecycle()
     val urlInput by viewModel.urlInput.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -95,6 +102,7 @@ fun BedrockHubApp(viewModel: BedrockViewModel) {
     var currentTab by rememberSaveable { mutableStateOf(TopDestination.EXPLORE) }
     var selectedAddonId by rememberSaveable { mutableStateOf<String?>(null) }
     var showUploadSheet by rememberSaveable { mutableStateOf(false) }
+    var showAiAssistantSheet by rememberSaveable { mutableStateOf(false) }
     var pendingExportFilePath by remember { mutableStateOf<String?>(null) }
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -342,7 +350,8 @@ fun BedrockHubApp(viewModel: BedrockViewModel) {
                                         }
                                     },
                                     onFavoriteClick = { viewModel.toggleFavorite(it.id) },
-                                    onStatusClick = { currentTab = TopDestination.SETTINGS }
+                                    onStatusClick = { currentTab = TopDestination.SETTINGS },
+                                    onOpenAiAssistant = { showAiAssistantSheet = true }
                                 )
 
                                 TopDestination.COMMUNITY -> CommunityScreen(
@@ -467,8 +476,12 @@ fun BedrockHubApp(viewModel: BedrockViewModel) {
                 screenshotsFilePicker.launch(arrayOf("image/*"))
             },
             onRemoveScreenshot = viewModel::removeStagedScreenshot,
+            aiDraftState = aiDraftState,
+            onGenerateAiListing = aiViewModel::generateAddonListingDraft,
+            onConsumeAiDraft = aiViewModel::consumeListingDraft,
             onDismiss = {
                 viewModel.clearUploadError()
+                aiViewModel.consumeListingDraft()
                 showUploadSheet = false
             },
             onPublish = { title, tagline, description, category, format, version, coverKey, directUrl ->
@@ -484,6 +497,21 @@ fun BedrockHubApp(viewModel: BedrockViewModel) {
                     onSuccess = { showUploadSheet = false }
                 )
             }
+        )
+    }
+
+    if (showAiAssistantSheet) {
+        val catalogSummary = remember(uiState.catalog) {
+            uiState.catalog.take(12).joinToString("; ") {
+                "${it.title} (${it.category.label}, ${it.format.extension})"
+            }
+        }
+        BedrockAiAssistantSheet(
+            chatState = aiChatState,
+            onSendPrompt = { prompt -> aiViewModel.sendChatPrompt(prompt, catalogSummary) },
+            onClearChat = aiViewModel::clearChatHistory,
+            onDismissError = aiViewModel::dismissChatError,
+            onDismiss = { showAiAssistantSheet = false }
         )
     }
 

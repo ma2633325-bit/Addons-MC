@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddPhotoAlternate
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudUpload
@@ -73,6 +74,7 @@ import com.example.data.model.PackageFormat
 import com.example.data.remote.CoverArtOption
 import com.example.data.remote.StagedLocalPackage
 import com.example.ui.theme.MonoBadgeTextStyle
+import com.example.ui.viewmodel.AddonAiDraftUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -95,6 +97,16 @@ fun UploadAddonBottomSheet(
     onPickScreenshots: () -> Unit,
     onPickScreenshotsFromFiles: () -> Unit,
     onRemoveScreenshot: (Int) -> Unit,
+    aiDraftState: AddonAiDraftUiState,
+    onGenerateAiListing: (
+        seedTitle: String,
+        fileName: String?,
+        currentDescription: String,
+        category: AddonCategory,
+        format: PackageFormat,
+        bedrockVersion: String
+    ) -> Unit,
+    onConsumeAiDraft: () -> Unit,
     onDismiss: () -> Unit,
     onPublish: (
         title: String,
@@ -134,6 +146,18 @@ fun UploadAddonBottomSheet(
             if (!stagedPackage.minEngineVersion.isNullOrBlank()) {
                 bedrockVersion = "${stagedPackage.minEngineVersion}+"
             }
+        }
+    }
+
+    // Apply Gemini-generated structured addon metadata when ready
+    LaunchedEffect(aiDraftState) {
+        if (aiDraftState is AddonAiDraftUiState.Success) {
+            val draft = aiDraftState.draft
+            if (draft.title.isNotBlank()) title = draft.title
+            if (draft.tagline.isNotBlank()) tagline = draft.tagline
+            if (draft.description.isNotBlank()) description = draft.description
+            if (draft.recommendedVersion.isNotBlank()) bedrockVersion = draft.recommendedVersion
+            onConsumeAiDraft()
         }
     }
 
@@ -713,6 +737,91 @@ fun UploadAddonBottomSheet(
                                     .height(4.dp)
                                     .clip(RoundedCornerShape(4.dp))
                             )
+                        }
+                    }
+                }
+            }
+
+            // Gemini AI Listing Helper Card
+            val isGeneratingAi = aiDraftState is AddonAiDraftUiState.Loading
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.AutoAwesome,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Column {
+                                Text(
+                                    text = "Redactor IA con Gemini",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "Genera título, resumen y pasos de instalación automáticamente",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+
+                    if (aiDraftState is AddonAiDraftUiState.Error) {
+                        Text(
+                            text = aiDraftState.message,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+
+                    FilledTonalButton(
+                        onClick = {
+                            onGenerateAiListing(
+                                title,
+                                stagedPackage?.fileName,
+                                description,
+                                selectedCategory,
+                                selectedFormat,
+                                bedrockVersion
+                            )
+                        },
+                        enabled = !isGeneratingAi && !isPublishing,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("upload_generate_ai_btn"),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        if (isGeneratingAi) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Generando ficha con Gemini…")
+                        } else {
+                            Icon(imageVector = Icons.Filled.AutoAwesome, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Mejorar título y descripción con IA")
                         }
                     }
                 }

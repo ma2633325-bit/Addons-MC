@@ -16,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.data.ai.configureAppCheck
 import com.example.data.installer.BedrockPackageEngine
 import com.example.data.installer.MinecraftInstallerLauncher
 import com.example.data.local.BedrockDatabase
@@ -27,6 +28,7 @@ import com.example.ui.auth.AuthScreen
 import com.example.ui.auth.authStateFlow
 import com.example.ui.theme.BedrockHubTheme
 import com.example.ui.theme.ThemeMode
+import com.example.ui.viewmodel.BedrockAiViewModel
 import com.example.ui.viewmodel.BedrockViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseUser
@@ -36,6 +38,8 @@ import com.google.firebase.firestore.FirebaseFirestore
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Configure Firebase App Check with launch intent before any UI, ViewModels, or Firebase calls
+        configureAppCheck(this, intent)
         enableEdgeToEdge()
         setContent {
             BedrockRootNavigation()
@@ -97,6 +101,13 @@ private fun AuthenticatedBedrockSession(user: FirebaseUser) {
         }
     )
 
+    val aiViewModel: BedrockAiViewModel = viewModel(
+        key = "ai_$uid",
+        factory = viewModelFactory {
+            initializer { BedrockAiViewModel() }
+        }
+    )
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -113,6 +124,6 @@ private fun AuthenticatedBedrockSession(user: FirebaseUser) {
     }
 
     BedrockHubTheme(themeMode = uiState.preferences.themeMode) {
-        BedrockHubApp(viewModel = viewModel)
+        BedrockHubApp(viewModel = viewModel, aiViewModel = aiViewModel)
     }
 }
