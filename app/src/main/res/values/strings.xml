@@ -1,0 +1,73 @@
+<resources>
+    <string name="app_name">BedrockHub</string>
+
+    <!-- Navigation -->
+    <string name="nav_explore">Explorar</string>
+    <string name="nav_community">Comunidad</string>
+    <string name="nav_installer">Instalador</string>
+    <string name="nav_library">Descargas</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <!-- Explore / Catalog -->
+    <string name="search_placeholder">Buscar addons, mundos o shaders…</string>
+    <string name="featured_badge">DESTACADO</string>
+    <string name="one_tap_install">Instalar</string>
+    <string name="one_tap_install_full">Descargar e instalar en 1 toque</string>
+    <string name="open_in_minecraft">Abrir en Minecraft</string>
+    <string name="installed_badge">Instalado</string>
+    <string name="minecraft_detected">Minecraft Bedrock detectado</string>
+    <string name="minecraft_not_detected">Instalador listo (sin Minecraft)</string>
+    <string name="section_trending">Tendencias Bedrock</string>
+    <string name="section_catalog">Catálogo verificado</string>
+    <string name="empty_search_title">Sin resultados</string>
+    <string name="empty_search_subtitle">Prueba con otra categoría, formato (.mcpack / .mcworld) o término de búsqueda.</string>
+    <string name="clear_filters">Limpiar filtros</string>
+
+    <!-- Detail Screen -->
+    <string name="back_content_desc">Volver</string>
+    <string name="favorite_add_desc">Añadir a favoritos</string>
+    <string name="favorite_remove_desc">Quitar de favoritos</string>
+    <string name="detail_features_title">Qué incluye este paquete</string>
+    <string name="detail_requirements_title">Compatibilidad y requisitos</string>
+    <string name="detail_changelog_title">Novedades de la versión</string>
+    <string name="detail_auto_import_note">Al pulsar instalar, el archivo se descarga, valida su manifest.json y se importa directamente en Minecraft Bedrock.</string>
+    <string name="inspect_package">Inspeccionar paquete</string>
+
+    <!-- Quick Installer Screen -->
+    <string name="installer_title">Instalador Automático</string>
+    <string name="installer_subtitle">Importa archivos .mcpack, .mcaddon y .mcworld directamente a Minecraft Bedrock con un solo toque.</string>
+    <string name="installer_local_title">Importar desde tu dispositivo</string>
+    <string name="installer_local_desc">Selecciona un archivo .mcpack, .mcaddon o .mcworld guardado en tus carpetas y lánzalo al juego sin permisos invasivos.</string>
+    <string name="installer_local_button">Elegir archivo local</string>
+    <string name="installer_url_title">Descargar e instalar desde URL</string>
+    <string name="installer_url_desc">Pega un enlace directo HTTPS a un paquete .mcpack, .mcaddon o .mcworld para descargarlo e importarlo automáticamente.</string>
+    <string name="installer_url_hint">https://ejemplo.com/mi-addon.mcpack</string>
+    <string name="installer_url_button">Descargar e importar</string>
+    <string name="installer_guide_title">Cómo funciona la importación en 1 toque</string>
+
+    <!-- Library Screen -->
+    <string name="library_title">Tu Biblioteca</string>
+    <string name="tab_downloaded">Descargados</string>
+    <string name="tab_favorites">Favoritos</string>
+    <string name="empty_downloads_title">Aún no has descargado addons</string>
+    <string name="empty_downloads_subtitle">Instala cualquier paquete del catálogo o importa un archivo local .mcpack / .mcworld para gestionarlo aquí.</string>
+    <string name="empty_favorites_title">Sin favoritos guardados</string>
+    <string name="empty_favorites_subtitle">Marca tus mundos y packs favoritos para tenerlos siempre a mano.</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_share">Compartir</string>
+    <string name="action_export">Guardar copia</string>
+    <string name="action_inspect">Ver manifest</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_auto_launch_title">Importación automática en 1 toque</string>
+    <string name="settings_auto_launch_desc">Abre Minecraft Bedrock inmediatamente al terminar cada descarga.</string>
+    <string name="settings_theme_title">Apariencia</string>
+    <string name="settings_version_title">Versión de Bedrock preferida</string>
+    <string name="settings_storage_title">Almacenamiento de paquetes</string>
+    <string name="settings_clear_storage">Limpiar descargas</string>
+    <string name="settings_minecraft_status">Estado de Minecraft Bedrock</string>
+    <string name="settings_play_store_button">Ver en Google Play</string>
+    <string name="settings_disclaimer_title">Aviso de aplicación no oficial</string>
+    <string name="settings_disclaimer_body">BedrockHub es una utilidad independiente creada para fans. No es un producto oficial de Minecraft ni está aprobada ni asociada con Mojang AB o Microsoft.</string>
+</resources>

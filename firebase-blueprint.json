@@ -1,0 +1,317 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private Google-authenticated creator profile stored per user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID matching the document path."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Creator display name (1 to 60 characters)."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Private user email visible only to the profile owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "CreatorProfile": {
+      "title": "CreatorProfile",
+      "description": "Public editable Minecraft Bedrock creator profile (no email or private PII).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID matching the document path."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public creator name (1 to 60 characters)."
+        },
+        "bio": {
+          "type": "string",
+          "description": "Optional creator bio about their Bedrock addons and mods (up to 220 characters)."
+        },
+        "gamertag": {
+          "type": "string",
+          "description": "Optional Minecraft Bedrock / Xbox Gamertag (up to 32 characters)."
+        },
+        "avatarBase64": {
+          "type": "string",
+          "description": "Optional compressed JPEG profile photo encoded as Base64 (16 to 70000 chars)."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Public visibility for rules-aligned community creator lookup."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Profile creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Profile update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "displayName", "visibility", "createdAt", "updatedAt"]
+    },
+    "CommunityAddon": {
+      "title": "CommunityAddon",
+      "description": "Community-published Minecraft Bedrock addon (.mcpack, .mcworld, or .mcaddon) available for 1-tap download and import.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "description": "Firebase UID of the creator who uploaded the addon."
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Public display name of the addon creator (1 to 60 characters)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Addon title (2 to 80 characters)."
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short summary shown in catalog cards (2 to 140 characters)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description and installation notes (3 to 1500 characters)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["WORLDS", "SHADERS", "CREATURES", "SURVIVAL", "FURNITURE", "TEXTURES"],
+          "description": "Addon category key matching AddonCategory enum names."
+        },
+        "formatExtension": {
+          "type": "string",
+          "enum": [".mcpack", ".mcworld", ".mcaddon"],
+          "description": "Minecraft Bedrock package extension."
+        },
+        "bedrockVersion": {
+          "type": "string",
+          "description": "Minimum compatible Bedrock version string (e.g. 1.21.0+)."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Sanitized package filename ending in .mcpack, .mcworld, or .mcaddon."
+        },
+        "fileSizeBytes": {
+          "type": "integer",
+          "description": "Package size in bytes."
+        },
+        "coverKey": {
+          "type": "string",
+          "enum": ["hero_world", "biomes", "creatures", "tech"],
+          "description": "Fallback bundled voxel artwork cover identifier."
+        },
+        "coverImageBase64": {
+          "type": "string",
+          "description": "Optional custom compressed JPEG cover photo encoded as Base64 (up to 110000 chars)."
+        },
+        "screenshotBase64List": {
+          "type": "array",
+          "items": { "type": "string" },
+          "maxItems": 6,
+          "description": "Optional list of up to 6 compressed JPEG preview photos showing how the addon looks (each up to 90000 chars)."
+        },
+        "storageMode": {
+          "type": "string",
+          "enum": ["embedded", "chunked", "url"],
+          "description": "Whether package bytes are stored inline (embedded), in chunks subcollection (chunked, up to 20 MB), or hosted at an HTTPS URL (url)."
+        },
+        "chunkCount": {
+          "type": "integer",
+          "description": "Number of Base64 chunks stored in /community_addons/{addonId}/chunks when storageMode is chunked (1 to 50)."
+        },
+        "downloadUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional direct HTTPS download URL when storageMode is url."
+        },
+        "packageBase64": {
+          "type": "string",
+          "description": "Optional Base64-encoded ZIP package content (up to 780000 chars) when storageMode is embedded."
+        },
+        "manifestUuid": {
+          "type": "string",
+          "description": "Optional UUID parsed from the addon manifest.json."
+        },
+        "downloadCount": {
+          "type": "integer",
+          "description": "Total community download counter incremented atomically."
+        },
+        "likeCount": {
+          "type": "integer",
+          "description": "Total community likes counter incremented/decremented atomically."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Publication visibility used by rules-aligned community list queries."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Publication timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "title",
+        "tagline",
+        "description",
+        "category",
+        "formatExtension",
+        "bedrockVersion",
+        "fileName",
+        "fileSizeBytes",
+        "coverKey",
+        "storageMode",
+        "downloadCount",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AddonPackageChunk": {
+      "title": "AddonPackageChunk",
+      "description": "Binary chunk of a community Bedrock addon package stored as Base64 for direct uploads up to 20 MB.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "description": "Denormalized Firebase UID of the addon creator."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Denormalized visibility matching parent community addon."
+        },
+        "chunkIndex": {
+          "type": "integer",
+          "description": "Zero-based sequential chunk index (0 to 49)."
+        },
+        "dataBase64": {
+          "type": "string",
+          "description": "Base64-encoded binary slice of the Bedrock package (1 to 700000 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Chunk creation timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["authorId", "visibility", "chunkIndex", "dataBase64", "createdAt"]
+    },
+    "AddonLike": {
+      "title": "AddonLike",
+      "description": "Per-user like record for a community Bedrock addon, keyed by {userId}__{addonId}.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the user who liked the addon."
+        },
+        "addonId": {
+          "type": "string",
+          "description": "Document ID of the liked community addon."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Public visibility for rules-aligned community queries."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Like timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "addonId", "visibility", "createdAt"]
+    },
+    "CreatorFollow": {
+      "title": "CreatorFollow",
+      "description": "Creator follow relationship keyed by {followerId}__{creatorId} (including self-follow support).",
+      "type": "object",
+      "properties": {
+        "followerId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the follower."
+        },
+        "creatorId": {
+          "type": "string",
+          "description": "Firebase UID of the followed addon creator."
+        },
+        "creatorName": {
+          "type": "string",
+          "description": "Display name of the followed creator."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Public visibility for rules-aligned follower count queries."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Follow timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["followerId", "creatorId", "creatorName", "visibility", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated private Google user profile document."
+    },
+    "/creator_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/CreatorProfile" },
+      "description": "Public editable Minecraft Bedrock creator profile (avatar, name, bio, gamertag) without PII."
+    },
+    "/community_addons/{addonId}": {
+      "schema": { "$ref": "#/entities/CommunityAddon" },
+      "description": "Community-uploaded Minecraft Bedrock addons readable by signed-in users via rules-aligned visibility/author queries."
+    },
+    "/community_addons/{addonId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/AddonPackageChunk" },
+      "description": "Base64 chunks of larger community Bedrock addons (up to 20 MB) readable by signed-in users via visibility-scoped queries."
+    },
+    "/addon_likes/{likeId}": {
+      "schema": { "$ref": "#/entities/AddonLike" },
+      "description": "User likes for community addons, keyed as {userId}__{addonId}."
+    },
+    "/creator_follows/{followId}": {
+      "schema": { "$ref": "#/entities/CreatorFollow" },
+      "description": "Creator follow relationships, keyed as {followerId}__{creatorId}."
+    }
+  }
+}

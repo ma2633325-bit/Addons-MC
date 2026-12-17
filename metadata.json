@@ -1,0 +1,6 @@
+{
+  "name": "BedrockHub",
+  "description": "Catálogo moderno e instalador automático en 1 toque para addons (.mcpack, .mcaddon y .mcworld) de Minecraft Bedrock.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
